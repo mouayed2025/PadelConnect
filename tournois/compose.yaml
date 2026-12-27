@@ -1,0 +1,18 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DEMO_BIND: "0.0.0.0"
+    ports:
+      - "127.0.0.1:8085:8085"
+    volumes:
+      - tournament-data:/app/data
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:4200:80"
+    depends_on:
+      - backend
+volumes:
+  tournament-data:

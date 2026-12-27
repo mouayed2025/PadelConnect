@@ -1,0 +1,28 @@
+<div class="heading-row">
+ <section class="page-heading"><div class="heading-icon" aria-hidden="true">☷</div><div><h1>Gestion des tournois</h1><p>Créez vos tournois, gérez les inscriptions et suivez les résultats.</p></div></section>
+ <a class="btn primary" routerLink="/gestion-tournois/ajouter">＋ Ajouter un tournoi</a>
+</div>
+@if(error){<div class="alert error" role="alert">{{error}}</div>}
+@if(notice){<div class="alert success-alert" role="status">{{notice}}</div>}
+@if(loading){<p class="muted">Chargement…</p>}
+@else {
+ <div class="stats-grid">
+  <div class="card stat"><span class="stat-icon">🏆</span><div><small>Tournois</small><strong>{{data.length}}</strong></div></div>
+  <div class="card stat"><span class="stat-icon">✓</span><div><small>Inscriptions ouvertes</small><strong>{{openCount}}</strong></div></div>
+  <div class="card stat"><span class="stat-icon">◷</span><div><small>En cours</small><strong>{{currentCount}}</strong></div></div>
+  <div class="card stat"><span class="stat-icon">♙</span><div><small>Équipes inscrites</small><strong>{{registrations}}</strong></div></div>
+ </div>
+ <div class="filters"><div class="search"><span>⌕</span><input aria-label="Rechercher un tournoi" placeholder="Rechercher un tournoi, un club…" [(ngModel)]="query"></div></div>
+ <div class="card table-wrap"><table class="management-table">
+  <thead><tr><th>Tournoi</th><th>Période</th><th>Format</th><th>Équipes</th><th>Tarif</th><th>Statut</th><th>Actions</th></tr></thead>
+  <tbody>
+  @for(t of filtered;track t.id){
+   <tr><td><a class="table-title" [routerLink]="['/gestion-tournois',t.id,'suivi']">{{t.name}}</a><small>{{t.clubName}} · {{t.city}}</small></td>
+    <td>{{periodLabel(t.startDate,t.endDate)}}</td><td>{{formats[t.format]}}</td><td>{{t.registered}} / {{t.capacity}}</td><td>{{priceLabel(t.fee)}}</td>
+    <td>@if(transitions[t.status].length>0){<select [attr.aria-label]="'Statut '+t.name" [value]="t.status" (change)="change(t,$any($event.target).value,$any($event.target))" [disabled]="busy"><option [value]="t.status">{{statuses[t.status]}}</option>@for(s of transitions[t.status];track s){<option [value]="s">{{statuses[s]}}</option>}</select>}@else{<span class="badge" [class]="badgeClass(t)">{{displayStatus(t)}}</span>}</td>
+    <td><div class="actions"><a class="link" [routerLink]="['/gestion-tournois',t.id,'suivi']">Suivi</a>@if(canEdit(t)){<a class="link" [routerLink]="['/gestion-tournois',t.id,'modifier']">Modifier</a>}@if(t.status!=='TERMINE'&&t.status!=='ANNULE'){<button class="link danger-text" [disabled]="busy" (click)="remove(t)">{{t.status==='BROUILLON'?'Supprimer':'Désactiver'}}</button>}</div></td>
+   </tr>
+  }@empty{<tr><td colspan="7" class="empty-table">Aucun tournoi disponible.</td></tr>}
+  </tbody>
+ </table></div>
+}
