@@ -6,13 +6,5 @@
     "pathRewrite": {
       "^/api": ""
     }
-  },
-  "/api/reservations": {
-    "target": "http://localhost:8083",
-    "secure": false,
-    "changeOrigin": true,
-    "pathRewrite": {
-      "^/api": ""
-    }
   }
 }

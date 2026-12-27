@@ -43,7 +43,6 @@ main { max-width: 1320px; margin: 0 auto; padding: 24px 28px 48px; }
 .bloc h2 i { color: var(--vert); }
 .message { padding: 12px 14px; background: var(--clair); border-radius: 8px; margin: 12px 0; }
 .message.erreur { background: #ffe1e3; color: #7d0c17; }
-.note { font-size: 13px; color: var(--gris); margin-top: 12px; }
 
 .bouton { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: 46px; padding: 10px 22px; border: 1px solid var(--vert); border-radius: 10px; background: var(--vert); color: #fff; font-weight: 500; }
 .bouton:hover:not(:disabled) { background: var(--fonce); }
@@ -66,48 +65,20 @@ a.terrain:hover { border-color: var(--vert); }
 .lieu { color: var(--gris); margin-top: 4px; }
 .prix { font-size: 20px; color: var(--vert); }
 
-.reserver { display: grid; grid-template-columns: 1.1fr 1fr 0.95fr; gap: 18px; align-items: start; }
-.colonne { display: grid; gap: 18px; }
+.details { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
 .equipements { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 10px; margin: 16px 0; }
 .equipements li { background: #f4f6f4; border-radius: 8px; padding: 10px 6px; text-align: center; font-size: 13px; }
 .equipements i { display: block; font-size: 22px; color: var(--vert); }
 .description { background: #eff8ec; border-radius: 8px; padding: 12px 14px; }
 .description p { overflow-wrap: anywhere; }
 
-.mois { display: flex; justify-content: space-between; align-items: center; background: #f4f6f4; border-radius: 8px; margin-bottom: 8px; }
-.mois strong { text-transform: capitalize; }
-.mois button { width: 44px; height: 40px; border: 0; background: none; }
-.mois button:disabled { opacity: 0.3; }
-.calendrier { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
-.jour { font-size: 13px; padding: 6px 0; }
-.calendrier button { height: 36px; border: 0; border-radius: 6px; background: none; padding: 0; }
-.calendrier button.weekend { color: var(--vert); font-weight: 700; }
-.calendrier button:disabled { color: #a3aca6; font-weight: 400; }
-.calendrier button:hover:not(:disabled) { background: var(--clair); }
-.calendrier button.choisi, .calendrier button.choisi:hover { background: var(--vert); color: #fff; }
-
-.legende { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 12px; }
-.legende span { width: 14px; height: 14px; border-radius: 3px; }
-.legende span:not(:first-child) { margin-left: 12px; }
-.libre { background: #cfeeb4; }
-.pris { background: #ffc9ce; }
-.choix { background: var(--vert); }
-.creneaux { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.creneaux button { min-height: 44px; border: 0; border-radius: 8px; background: var(--clair); font-weight: 500; padding: 0; }
-.creneaux button:hover:not(:disabled) { background: #cfeeb4; }
-.creneaux button:disabled { background: #eef0ee; color: #89938c; }
-.creneaux button.occupe { background: #ffc9ce; color: #7d0c17; }
-.creneaux button.choisi, .creneaux button.choisi:hover { background: var(--vert); color: #fff; }
-
-.recap dl div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--bord); font-size: 15px; }
-.recap dt { font-weight: 500; white-space: nowrap; }
-.recap dt i { margin-right: 8px; }
-.recap dd { text-align: right; }
-.maj::first-letter { text-transform: uppercase; }
-.maj { display: block; }
+.infos dl div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--bord); font-size: 15px; }
+.infos dt { font-weight: 500; white-space: nowrap; }
+.infos dt i { margin-right: 8px; }
+.infos dd { text-align: right; }
 .total { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
 .total strong { font-size: 30px; color: var(--vert); }
-.recap .bouton { width: 100%; margin-top: 10px; }
+.infos .bouton { width: 100%; margin-top: 10px; }
 
 .tableau { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
@@ -126,16 +97,12 @@ tbody tr:last-child td { border-bottom: 0; }
 .large { grid-column: 1 / -1; }
 .boutons { display: flex; gap: 12px; }
 
-@media (max-width: 1080px) {
-  .reserver { grid-template-columns: 1fr 1fr; }
-  .recap { grid-column: 1 / -1; }
-}
 @media (max-width: 720px) {
   .entete { padding: 0 16px; }
   .entete nav { gap: 20px; }
   .entete nav a { padding: 8px 0; }
   main { padding: 18px 16px 40px; }
-  .reserver, .formulaire { grid-template-columns: 1fr; }
+  .details, .formulaire { grid-template-columns: 1fr; }
   .titre-page { flex-wrap: wrap; }
   .titre-page > div { flex: 1; }
   .titre-page .bouton { width: 100%; }
