@@ -1,0 +1,43 @@
+<div class="titre-page">
+  <i class="bi bi-grid-1x2"></i>
+  <div>
+    <h1>Terrains</h1>
+    <p>Trouvez un terrain et réservez votre créneau.</p>
+  </div>
+</div>
+
+<div class="filtres">
+  <input type="search" [(ngModel)]="recherche" placeholder="Club, terrain ou ville" aria-label="Rechercher un terrain" />
+  <select [(ngModel)]="type" aria-label="Type de terrain">
+    <option value="">Tous les types</option>
+    <option value="COUVERT">Couvert</option>
+    <option value="EXTERIEUR">Extérieur</option>
+  </select>
+</div>
+
+@if (erreur) {
+  <p class="message erreur" role="alert">{{ erreur }}</p>
+} @else if (chargement) {
+  <p class="message">Chargement des terrains</p>
+} @else if (resultats.length === 0) {
+  <p class="message">{{ terrains.length ? 'Aucun terrain ne correspond à la recherche.' : 'Aucun terrain pour le moment.' }}</p>
+}
+
+<div class="grille">
+  @for (t of resultats; track t.id) {
+    <a class="carte terrain" [routerLink]="['/terrains', t.id]">
+      <img [src]="t.imageUrl || 'terrain.jpg'" [alt]="t.nom" />
+      <div class="corps">
+        <div class="ligne">
+          <h2>{{ t.club }} – {{ t.nom }}</h2>
+          <span class="type">{{ libelleType[t.type] }}</span>
+        </div>
+        <p class="lieu"><i class="bi bi-geo-alt-fill"></i> {{ t.ville }}</p>
+        <div class="ligne bas">
+          <span>{{ libelleStatut[t.statut!] }}</span>
+          <strong class="prix">{{ t.prixHeure }} DT</strong>
+        </div>
+      </div>
+    </a>
+  }
+</div>

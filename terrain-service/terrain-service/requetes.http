@@ -1,0 +1,52 @@
+### Ajouter un terrain
+POST http://localhost:8082/terrains
+Content-Type: application/json
+
+{
+  "nom": "Terrain 1",
+  "type": "COUVERT",
+  "prixHeure": 60,
+  "heureOuverture": "08:00",
+  "heureFermeture": "22:00",
+  "club": "Padel Arena",
+  "ville": "Tunis",
+  "surface": "Gazon synthétique",
+  "nbJoueurs": 4,
+  "eclaire": true,
+  "parking": true,
+  "description": "Terrain de padel bien entretenu, avec éclairage nocturne."
+}
+
+### Lister tous les terrains
+GET http://localhost:8082/terrains
+
+### Filtrer par type et statut
+GET http://localhost:8082/terrains?type=COUVERT&statut=DISPONIBLE
+
+### Afficher un terrain
+GET http://localhost:8082/terrains/1
+
+### Modifier un terrain
+PUT http://localhost:8082/terrains/1
+Content-Type: application/json
+
+{
+  "nom": "Terrain 1",
+  "type": "COUVERT",
+  "prixHeure": 70,
+  "heureOuverture": "08:00",
+  "heureFermeture": "23:00",
+  "club": "Padel Arena",
+  "ville": "Tunis",
+  "surface": "Gazon synthétique",
+  "nbJoueurs": 4,
+  "eclaire": true,
+  "parking": true,
+  "description": "Terrain de padel bien entretenu, avec éclairage nocturne."
+}
+
+### Mettre un terrain en maintenance
+PATCH http://localhost:8082/terrains/1/statut?valeur=MAINTENANCE
+
+### Supprimer un terrain
+DELETE http://localhost:8082/terrains/1

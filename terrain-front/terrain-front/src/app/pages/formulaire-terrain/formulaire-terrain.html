@@ -1,0 +1,53 @@
+<p class="chemin">
+  <a routerLink="/gestion">Gestion des terrains</a> <i class="bi bi-chevron-right"></i> <b>{{ id ? 'Modifier' : 'Ajouter' }}</b>
+</p>
+<h1>{{ id ? 'Modifier le terrain' : 'Ajouter un terrain' }}</h1>
+
+@if (erreur) { <p class="message erreur" role="alert">{{ erreur }}</p> }
+
+@if (pret) {
+  <form #f="ngForm" class="carte formulaire" (ngSubmit)="enregistrer()">
+    <label>Club
+      <input name="club" [(ngModel)]="terrain.club" required maxlength="100" />
+    </label>
+    <label>Nom du terrain
+      <input name="nom" [(ngModel)]="terrain.nom" required maxlength="100" placeholder="Terrain N°1" />
+    </label>
+    <label>Ville
+      <input name="ville" [(ngModel)]="terrain.ville" required maxlength="100" />
+    </label>
+    <label>Type
+      <select name="type" [(ngModel)]="terrain.type">
+        <option value="EXTERIEUR">Extérieur</option>
+        <option value="COUVERT">Couvert</option>
+      </select>
+    </label>
+    <label>Prix par heure (DT)
+      <input name="prixHeure" [(ngModel)]="terrain.prixHeure" type="number" min="1" step="0.5" required />
+    </label>
+    <label>Surface
+      <input name="surface" [(ngModel)]="terrain.surface" maxlength="255" />
+    </label>
+    <label>Heure d'ouverture
+      <input name="heureOuverture" [(ngModel)]="terrain.heureOuverture" type="time" required />
+    </label>
+    <label>Heure de fermeture
+      <input name="heureFermeture" [(ngModel)]="terrain.heureFermeture" type="time" required />
+    </label>
+    <label>Nombre de joueurs
+      <input name="nbJoueurs" [(ngModel)]="terrain.nbJoueurs" type="number" min="2" max="4" required />
+    </label>
+    <label>Adresse de la photo (facultatif)
+      <input name="imageUrl" [(ngModel)]="terrain.imageUrl" maxlength="255" />
+    </label>
+    <label class="large">Description
+      <textarea name="description" rows="3" maxlength="500" [(ngModel)]="terrain.description"></textarea>
+    </label>
+    <label class="coche"><input type="checkbox" name="eclaire" [(ngModel)]="terrain.eclaire" /> Éclairé</label>
+    <label class="coche"><input type="checkbox" name="parking" [(ngModel)]="terrain.parking" /> Parking</label>
+    <div class="large boutons">
+      <button class="bouton" [disabled]="f.invalid || envoi">Enregistrer</button>
+      <a class="bouton clair" routerLink="/gestion">Annuler</a>
+    </div>
+  </form>
+}

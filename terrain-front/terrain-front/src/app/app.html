@@ -1,0 +1,18 @@
+<header class="entete">
+  <a routerLink="/terrains" class="logo">
+    <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+      <ellipse cx="24" cy="15" rx="11" ry="13" transform="rotate(38 24 15)" fill="none" stroke="#b6e62e" stroke-width="3" />
+      <path d="M15 24 5 35" stroke="#b6e62e" stroke-width="4" stroke-linecap="round" />
+      <g fill="#b6e62e"><circle cx="21" cy="13" r="1.4" /><circle cx="26" cy="11" r="1.4" /><circle cx="22" cy="18" r="1.4" /><circle cx="27" cy="16" r="1.4" /></g>
+    </svg>
+    <span>Padel<b>Connect</b></span>
+  </a>
+  <nav>
+    <a routerLink="/terrains" routerLinkActive="actif">Terrains</a>
+    <a routerLink="/gestion" routerLinkActive="actif">Gestion des terrains</a>
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>

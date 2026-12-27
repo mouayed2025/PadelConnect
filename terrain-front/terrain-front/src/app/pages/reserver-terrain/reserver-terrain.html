@@ -1,0 +1,95 @@
+<p class="chemin">
+  <a routerLink="/terrains">Terrains</a> <i class="bi bi-chevron-right"></i> <b>Réserver un terrain</b>
+</p>
+
+<div class="titre-page">
+  <i class="bi bi-calendar-check"></i>
+  <div>
+    <h1>Réserver un terrain</h1>
+    <p>Choisissez la date et le créneau qui vous conviennent.</p>
+  </div>
+</div>
+
+@if (erreur) {
+  <p class="message erreur" role="alert">{{ erreur }}</p>
+}
+
+@if (terrain; as t) {
+  <div class="reserver">
+    <section class="carte terrain">
+      <img [src]="t.imageUrl || 'terrain.jpg'" [alt]="t.nom" />
+      <div class="corps">
+        <div class="ligne">
+          <h2>{{ t.club }} – {{ t.nom }}</h2>
+          <span class="type">{{ libelleType[t.type] }}</span>
+        </div>
+        <p class="lieu"><i class="bi bi-geo-alt-fill"></i> {{ t.ville }}</p>
+        <ul class="equipements">
+          <li><i class="bi bi-people"></i>{{ t.nbJoueurs }} joueurs</li>
+          @if (t.surface) { <li><i class="bi bi-layers"></i>{{ t.surface }}</li> }
+          @if (t.eclaire) { <li><i class="bi bi-brightness-high"></i>Éclairé</li> }
+          @if (t.parking) { <li><i class="bi bi-p-square"></i>Parking</li> }
+        </ul>
+        @if (t.description) {
+          <div class="description">
+            <h3>Description</h3>
+            <p>{{ t.description }}</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="colonne">
+      <section class="carte bloc">
+        <h2><i class="bi bi-calendar-check"></i> Choisir une date</h2>
+        <div class="mois">
+          <button type="button" (click)="changerMois(-1)" [disabled]="moisCourant" aria-label="Mois précédent"><i class="bi bi-chevron-left"></i></button>
+          <strong>{{ mois | date: 'MMMM y' : '' : 'fr' }}</strong>
+          <button type="button" (click)="changerMois(1)" aria-label="Mois suivant"><i class="bi bi-chevron-right"></i></button>
+        </div>
+        <div class="calendrier">
+          @for (j of jours; track j) { <span class="jour">{{ j }}</span> }
+          @for (c of cases; track $index) {
+            @if (c) {
+              <button type="button" [class.choisi]="c.getTime() === date.getTime()" [class.weekend]="c.getDay() % 6 === 0"
+                [disabled]="c < aujourdhui" [attr.aria-label]="c | date: 'd MMMM y' : '' : 'fr'" (click)="choisirDate(c)">{{ c.getDate() }}</button>
+            } @else { <span></span> }
+          }
+        </div>
+      </section>
+
+      <section class="carte bloc">
+        <h2><i class="bi bi-clock"></i> Choisir un créneau horaire</h2>
+        @if (t.statut !== 'DISPONIBLE') {
+          <p class="message">Ce terrain ne peut pas être réservé : {{ libelleStatut[t.statut!].toLowerCase() }}.</p>
+        } @else {
+          <p class="legende"><span class="libre"></span>Disponible <span class="pris"></span>Occupé <span class="choix"></span>Sélectionné</p>
+          <div class="creneaux">
+            @for (h of creneaux; track h) {
+              <button type="button" [class.occupe]="occupees.includes(h)" [class.choisi]="h === heure"
+                [disabled]="occupees.includes(h) || estPasse(h)" (click)="choisirHeure(h)">{{ h }}</button>
+            }
+          </div>
+          @if (occupationInconnue) {
+            <p class="note">Les créneaux occupés ne sont pas affichés : le service Réservations ne répond pas.</p>
+          }
+        }
+      </section>
+    </div>
+
+    <section class="carte bloc recap">
+      <h2><i class="bi bi-ticket-perforated"></i> Récapitulatif de la réservation</h2>
+      <dl>
+        <div><dt><i class="bi bi-geo-alt"></i> Club</dt><dd>{{ t.club }} – {{ t.ville }}</dd></div>
+        <div><dt><i class="bi bi-grid-1x2"></i> Terrain</dt><dd>{{ t.nom }} ({{ libelleType[t.type] }})</dd></div>
+        <div><dt><i class="bi bi-calendar-check"></i> Date</dt><dd class="maj">{{ date | date: 'EEEE dd MMMM y' : '' : 'fr' }}</dd></div>
+        <div><dt><i class="bi bi-clock"></i> Créneau</dt><dd>{{ heure ? heure + ' – ' + heureFin(heure) + ' (1 heure)' : 'À choisir' }}</dd></div>
+        <div><dt><i class="bi bi-people"></i> Joueurs</dt><dd>{{ t.nbJoueurs }}</dd></div>
+      </dl>
+      <p class="total"><span>Prix</span><strong>{{ t.prixHeure }} DT</strong></p>
+      @if (info) { <p class="message" [class.erreur]="!confirme" role="status">{{ info }}</p> }
+      <button type="button" class="bouton" [disabled]="!heure || envoi" (click)="confirmer()"><i class="bi bi-calendar-check"></i> Confirmer la réservation</button>
+      <a class="bouton clair" routerLink="/terrains"><i class="bi bi-arrow-left"></i> Retour aux terrains</a>
+    </section>
+  </div>
+}

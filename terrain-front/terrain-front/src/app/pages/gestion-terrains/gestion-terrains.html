@@ -1,0 +1,49 @@
+<div class="titre-page">
+  <i class="bi bi-sliders"></i>
+  <div>
+    <h1>Gestion des terrains</h1>
+    <p>Ajoutez vos terrains, changez leur statut ou leurs informations.</p>
+  </div>
+  <a class="bouton" routerLink="/gestion/nouveau"><i class="bi bi-plus-lg"></i> Ajouter un terrain</a>
+</div>
+
+@if (erreur) { <p class="message erreur" role="alert">{{ erreur }}</p> }
+
+@if (terrains.length) {
+  <div class="carte tableau">
+    <table>
+      <thead>
+        <tr><th>Terrain</th><th>Ville</th><th>Type</th><th>Horaires</th><th>Prix / heure</th><th>Statut</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        @for (t of terrains; track t.id) {
+          <tr>
+            <td><strong>{{ t.nom }}</strong><br />{{ t.club }}</td>
+            <td>{{ t.ville }}</td>
+            <td>{{ libelleType[t.type] }}</td>
+            <td>{{ t.heureOuverture.slice(0, 5) }} – {{ t.heureFermeture.slice(0, 5) }}</td>
+            <td>{{ t.prixHeure }} DT</td>
+            <td>
+              <select [ngModel]="t.statut" (ngModelChange)="changerStatut(t, $event)" [attr.aria-label]="'Statut de ' + t.nom">
+                <option value="DISPONIBLE">Disponible</option>
+                <option value="MAINTENANCE">En maintenance</option>
+                <option value="FERME">Fermé</option>
+              </select>
+            </td>
+            <td class="actions">
+              @if (aSupprimer === t.id) {
+                <button type="button" class="lien danger" (click)="supprimer(t.id!)">Confirmer</button>
+                <button type="button" class="lien" (click)="aSupprimer = undefined">Annuler</button>
+              } @else {
+                <a class="lien" [routerLink]="['/gestion', t.id]">Modifier</a>
+                <button type="button" class="lien danger" (click)="aSupprimer = t.id">Supprimer</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (!chargement && !erreur) {
+  <p class="message">Aucun terrain pour le moment. Ajoutez le premier.</p>
+}
