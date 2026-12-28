@@ -1,0 +1,35 @@
+<nav class="breadcrumb"><a routerLink="/gestion-tournois">Gestion des tournois</a><span>›</span><strong>{{id?'Modifier':'Ajouter'}}</strong></nav>
+<section class="page-heading"><div class="heading-icon">＋</div><div><h1>{{id?'Modifier le tournoi':'Ajouter un tournoi'}}</h1><p>{{id?'Actualisez les informations de la compétition.':'Définissez les informations et les conditions de votre compétition.'}}</p></div></section>
+@if(loading){<p class="muted">Chargement…</p>}
+@else {
+ <form class="card form-card" #f="ngForm" (ngSubmit)="save(f)">
+  @if(error){<div class="alert error" role="alert">{{error}}</div>}
+  @if(registered){<div class="alert info">Le format, le niveau, le club, le tarif et les conditions sont verrouillés après la première inscription.</div>}
+  <h2>Informations générales</h2>
+  <div class="form-grid">
+   <label>Nom du tournoi <span class="required">*</span><input name="name" [(ngModel)]="model.name" required maxlength="120" placeholder="Ex. Open Padel Tabarka"></label>
+   <label>Club <span class="required">*</span><select name="clubId" [(ngModel)]="model.clubId" required [disabled]="registered>0"><option [ngValue]="null">Sélectionner un club</option>@for(c of clubs;track c.id){<option [ngValue]="c.id">{{c.name}} — {{c.city}}</option>}</select></label>
+   <label>Format <span class="required">*</span><select name="format" [(ngModel)]="model.format" required [disabled]="registered>0">@for(k of formatKeys;track k){<option [ngValue]="k">{{formats[k]}}</option>}</select></label>
+   <label>Niveau <span class="required">*</span><select name="level" [(ngModel)]="model.level" required [disabled]="registered>0">@for(k of levelKeys;track k){<option [ngValue]="k">{{levels[k]}}</option>}</select></label>
+   <label>Nombre maximal d’équipes <span class="required">*</span><input type="number" name="capacity" [(ngModel)]="model.capacity" required [min]="registered>2?registered:2" max="128" step="1"><small>Une équipe = 2 joueurs.</small></label>
+   <label>Frais d’inscription (DT / équipe) <span class="required">*</span><input type="number" name="fee" [(ngModel)]="model.fee" required min="0" max="9999999.999" step="0.001" [disabled]="registered>0"></label>
+   <label class="full">Adresse de la photo (facultatif)<input type="url" name="imageUrl" [(ngModel)]="model.imageUrl" maxlength="1000" pattern="https://.+" placeholder="https://…"></label>
+   <label class="full">Description<textarea name="description" [(ngModel)]="model.description" maxlength="2000" rows="3" placeholder="Présentez votre tournoi…"></textarea></label>
+  </div>
+  <hr><h2>Périodes et inscriptions</h2>
+  <div class="form-grid">
+   <label>Ouverture des inscriptions <span class="required">*</span><input type="date" name="registrationStart" [(ngModel)]="model.registrationStart" required></label>
+   <label>Fin des inscriptions <span class="required">*</span><input type="date" name="registrationEnd" [(ngModel)]="model.registrationEnd" required [min]="model.registrationStart"></label>
+   <label>Date de début <span class="required">*</span><input type="date" name="startDate" [(ngModel)]="model.startDate" required [min]="model.registrationEnd"></label>
+   <label>Date de fin <span class="required">*</span><input type="date" name="endDate" [(ngModel)]="model.endDate" required [min]="model.startDate"></label>
+  </div>
+  @if(dateError){<div class="alert error" role="alert">{{dateError}}</div>}
+  <hr><h2>Conditions et règlement</h2>
+  <div class="form-grid">
+   <label class="full">Conditions de participation <span class="required">*</span><textarea name="conditions" [(ngModel)]="model.conditions" required maxlength="2000" rows="3" [disabled]="registered>0" placeholder="Niveau requis, composition des équipes…"></textarea></label>
+   <label class="full">Règlement du tournoi <span class="required">*</span><textarea name="rules" [(ngModel)]="model.rules" required maxlength="2000" rows="3" [disabled]="registered>0" placeholder="Format des matchs et règles de classement…"></textarea></label>
+  </div>
+  @if(!id){<p class="muted">Le tournoi sera enregistré en brouillon. Publiez-le depuis la gestion des tournois.</p>}
+  <div class="form-actions"><button class="btn primary" type="submit" [disabled]="f.invalid||!!dateError||saving||!clubs.length">{{saving?'Enregistrement…':'Enregistrer'}}</button><a class="btn outline" routerLink="/gestion-tournois">Annuler</a></div>
+ </form>
+}

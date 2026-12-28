@@ -1,0 +1,32 @@
+<nav class="breadcrumb"><a routerLink="/tournois">Tournois</a><span>›</span><a [routerLink]="['/tournois',id]">{{t?.name||'Tournoi'}}</a><span>›</span><strong>Inscription</strong></nav>
+<section class="page-heading"><div class="heading-icon">✓</div><div><h1>S’inscrire au tournoi</h1><p>Inscrivez votre équipe et confirmez votre participation.</p></div></section>
+@if(error){<div class="alert error" role="alert">{{error}}</div>}
+@if(loading){<p class="muted">Chargement…</p>}
+@else if(t){
+ @if(success){
+  <div class="card confirmation"><div class="confirmation-icon">✓</div><h2>Inscription confirmée !</h2><p>Votre équipe <strong>{{model.teamName}}</strong> est inscrite au tournoi <strong>{{t.name}}</strong>.</p><p class="muted">Retrouvez votre compétition, son calendrier et ses résultats dans Mes tournois.</p><a class="btn primary" routerLink="/mes-tournois">Mes tournois</a></div>
+ }@else if(!t.registrationOpen||t.alreadyRegistered){
+  <div class="card empty"><h2>{{t.alreadyRegistered?'Vous êtes déjà inscrit':'Les inscriptions sont indisponibles'}}</h2><a class="btn outline" [routerLink]="['/tournois',id]">Retour au tournoi</a></div>
+ }@else{
+  <div class="two-column">
+   <form class="card form-card" #f="ngForm" (ngSubmit)="submit(f)">
+    <h2>Informations de l’équipe</h2><p class="muted">Le compte connecté représente le premier joueur. Renseignez le nom du deuxième joueur.</p>
+    <div class="form-grid single">
+     <label>Nom de votre équipe <span class="required">*</span><input name="teamName" [(ngModel)]="model.teamName" required maxlength="80" placeholder="Ex. Team Smash"></label>
+     <label>Nom et prénom du partenaire <span class="required">*</span><input name="partnerName" [(ngModel)]="model.partnerName" required maxlength="120" placeholder="Nom du 2e joueur"></label>
+     <label>Niveau de l’équipe <span class="required">*</span><select name="level" [(ngModel)]="model.level" required>@for(k of levelKeys;track k){<option [ngValue]="k">{{levels[k]}}</option>}</select></label>
+    </div>
+    @if(!levelValid){<p class="danger-text">Ce tournoi exige le niveau {{levels[t.level]}}.</p>}
+    <hr><h2>Conditions de participation</h2><p class="preserve">{{t.conditions}}</p><h3>Règlement</h3><p class="preserve">{{t.rules}}</p>
+    <label class="checkbox"><input type="checkbox" name="accepted" [(ngModel)]="model.accepted" required> J’accepte les conditions de participation et le règlement.</label>
+    <div class="form-actions"><button class="btn primary" [disabled]="f.invalid||!model.accepted||!levelValid||saving">{{saving?'Inscription…':'Confirmer l’inscription'}}</button><a class="btn outline" [routerLink]="['/tournois',id]">Annuler</a></div>
+   </form>
+   <aside class="card summary-card">
+    <app-photo [imageUrl]="t.imageUrl"/><div class="card-body"><h2>Récapitulatif</h2><h3>{{t.name}}</h3>
+    <dl class="facts"><div><dt>Club</dt><dd>{{t.clubName}} — {{t.city}}</dd></div><div><dt>Période</dt><dd>{{periodLabel(t.startDate,t.endDate)}}</dd></div><div><dt>Format</dt><dd>{{formats[t.format]}}</dd></div><div><dt>Places restantes</dt><dd>{{t.capacity-t.registered}} équipes</dd></div><div><dt>Joueurs</dt><dd>2</dd></div></dl>
+    <div class="card-bottom"><span>Frais d’inscription</span><strong class="price large">{{priceLabel(t.fee)}}</strong></div><p class="muted small-text">Tarif indicatif par équipe. Aucun paiement en ligne n’est effectué par ce module.</p>
+    </div>
+   </aside>
+  </div>
+ }
+}

@@ -1,0 +1,77 @@
+<nav class="breadcrumb"><a [routerLink]="manage?'/gestion-tournois':'/tournois'">{{manage?'Gestion des tournois':'Tournois'}}</a><span>›</span><strong>{{data?.tournament?.name||'Détail du tournoi'}}</strong></nav>
+@if(error){<div class="alert error" role="alert">{{error}}</div>}
+@if(notice){<div class="alert success-alert" role="status">{{notice}}</div>}
+@if(loading){<p class="muted">Chargement…</p>}
+@else if(data;as d){
+ <div class="heading-row"><section class="page-heading"><div class="heading-icon">🏆</div><div><h1>{{d.tournament.name}}</h1><p>{{d.tournament.clubName}} · {{d.tournament.city}}</p></div></section>
+ @if(manage&&['BROUILLON','OUVERT','FERME'].includes(d.tournament.status)){<a class="btn outline" [routerLink]="['/gestion-tournois',id,'modifier']">Modifier le tournoi</a>}</div>
+ <div class="detail-grid">
+  <section class="card detail-card"><div class="cover"><app-photo [imageUrl]="d.tournament.imageUrl"/><span class="badge cover-badge" [class]="badgeClass(d.tournament)">{{displayStatus(d.tournament)}}</span></div>
+   <div class="card-body"><h2>À propos du tournoi</h2><p class="preserve">{{d.tournament.description||'Tournoi de padel en double.'}}</p><div class="fact-grid"><div><span>▦</span><small>Période</small><strong>{{periodLabel(d.tournament.startDate,d.tournament.endDate)}}</strong></div><div><span>◇</span><small>Format</small><strong>{{formats[d.tournament.format]}}</strong></div><div><span>♙</span><small>Niveau</small><strong>{{levels[d.tournament.level]}}</strong></div><div><span>✓</span><small>Équipes</small><strong>{{d.tournament.registered}} / {{d.tournament.capacity}}</strong></div></div></div>
+  </section>
+  <aside class="card side-card"><h2>{{manage?'Résumé du tournoi':'Inscription au tournoi'}}</h2>
+   <dl class="facts"><div><dt>Club</dt><dd>{{d.tournament.clubName}}</dd></div><div><dt>Fin des inscriptions</dt><dd>{{dateLabel(d.tournament.registrationEnd)}}</dd></div><div><dt>Places restantes</dt><dd>{{d.tournament.capacity-d.tournament.registered}} équipes</dd></div><div><dt>Équipe</dt><dd>2 joueurs</dd></div></dl>
+   <div class="capacity"><span>{{d.tournament.registered}} inscrites</span><span>{{d.tournament.capacity}} maximum</span></div>
+   <div class="progress"><div [style.width.%]="100*d.tournament.registered/d.tournament.capacity"></div></div>
+   <div class="card-bottom"><span>Tarif / équipe</span><strong class="price large">{{priceLabel(d.tournament.fee)}}</strong></div>
+   @if(!manage){
+    @if(d.tournament.alreadyRegistered){<div class="alert success-alert">✓ Votre équipe est inscrite.</div>@if(canWithdraw){<button class="btn outline block" (click)="withdraw()" [disabled]="busy">Annuler mon inscription</button>}}
+    @else if(d.tournament.registrationOpen&&auth.role()==='JOUEUR'){<a class="btn primary block" [routerLink]="['/tournois',id,'inscription']">S’inscrire au tournoi</a>}
+    @else{<button class="btn primary block" disabled>{{d.tournament.registrationOpen?'Réservé aux joueurs':'Inscriptions indisponibles'}}</button>}
+   }
+   <a class="btn outline block" [routerLink]="manage?'/gestion-tournois':'/tournois'">← Retour aux tournois</a>
+  </aside>
+ </div>
+ <section class="card tab-card">
+  <div class="tabs" role="navigation" aria-label="Informations du tournoi">
+   <button [class.active]="tab==='info'" (click)="tab='info'">Conditions</button>
+   <button [class.active]="tab==='calendar'" (click)="tab='calendar'">Calendrier</button>
+   <button [class.active]="tab==='results'" (click)="tab='results'">Résultats</button>
+   <button [class.active]="tab==='ranking'" (click)="tab='ranking'">Classement</button>
+   <button [class.active]="tab==='teams'" (click)="tab='teams'">Équipes ({{d.teams.length}})</button>
+  </div>
+  <div class="tab-body">
+   @switch(tab){
+    @case('info'){<h2>Conditions de participation</h2><p class="preserve">{{d.tournament.conditions}}</p><hr><h2>Règlement</h2><p class="preserve">{{d.tournament.rules}}</p>}
+    @case('calendar'){
+     <h2>Calendrier des matchs</h2><p class="muted">Les horaires sont exprimés en heure de Tunis.</p>
+     @if(canSchedule){
+      <form #mf="ngForm" (ngSubmit)="addMatch(mf)" class="inset form-card compact"><h3>Programmer un match</h3>
+       <div class="form-grid">
+        <label>Équipe A<select name="teamA" [(ngModel)]="matchForm.teamAId" required><option [ngValue]="null">Choisir l’équipe A</option>@for(team of d.teams;track team.id){<option [ngValue]="team.id">{{team.teamName}}</option>}</select></label>
+        <label>Équipe B<select name="teamB" [(ngModel)]="matchForm.teamBId" required><option [ngValue]="null">Choisir l’équipe B</option>@for(team of d.teams;track team.id){<option [ngValue]="team.id">{{team.teamName}}</option>}</select></label>
+        <label>Date et heure<input type="datetime-local" name="scheduledAt" [(ngModel)]="matchForm.scheduledAt" required></label>
+        <label>Phase / poule<input name="round" [(ngModel)]="matchForm.round" required maxlength="80" placeholder="Poule A"></label>
+        <label>Terrain<input name="court" [(ngModel)]="matchForm.court" required maxlength="100" placeholder="Terrain 1"></label>
+       </div><button class="btn primary" [disabled]="mf.invalid||busy||matchForm.teamAId===matchForm.teamBId">＋ Programmer</button>
+      </form>
+     }@else if(manage&&d.tournament.status==='OUVERT'){<p class="alert info">Fermez les inscriptions avant de programmer les matchs, depuis la gestion des tournois.</p>}
+     <div class="table-wrap"><table><thead><tr><th>Date et heure</th><th>Phase</th><th>Terrain</th><th>Match</th><th>Statut</th>@if(canSchedule){<th>Action</th>}</tr></thead><tbody>
+      @for(m of d.matches;track m.id){<tr><td>{{m.scheduledAt | date:'dd/MM/yyyy HH:mm'}}</td><td>{{m.round}}</td><td>{{m.court}}</td><td><strong>{{m.teamA}}</strong> vs <strong>{{m.teamB}}</strong></td><td><span class="badge" [class.success]="m.scoreA!==null" [class.neutral]="m.scoreA===null">{{m.scoreA!==null?'Joué':'À jouer'}}</span></td>@if(canSchedule){<td>@if(m.scoreA===null){<button class="link danger-text" (click)="removeMatch(m)" [disabled]="busy">Supprimer</button>}</td>}</tr>}
+      @empty{<tr><td colspan="6" class="empty-table">Aucun match programmé.</td></tr>}
+     </tbody></table></div>
+    }
+    @case('results'){
+     <h2>Résultats des matchs</h2><p class="muted">Scores en sets (au meilleur des trois sets).</p>
+     @if(canScore){
+      <div class="table-wrap"><table><thead><tr><th>Match</th><th>Date</th><th>Sets A</th><th>Sets B</th><th>Action</th></tr></thead><tbody>
+       @for(m of d.matches;track m.id){<tr><td>{{m.teamA}} vs {{m.teamB}}</td><td>{{m.scheduledAt | date:'dd/MM HH:mm'}}</td><td><input class="score-input" type="number" min="0" max="2" step="1" [attr.aria-label]="'Sets '+m.teamA" [(ngModel)]="scoreDraft[m.id].a"></td><td><input class="score-input" type="number" min="0" max="2" step="1" [attr.aria-label]="'Sets '+m.teamB" [(ngModel)]="scoreDraft[m.id].b"></td><td><button class="btn primary small" [disabled]="busy||!scoreValid(m)" (click)="saveScore(m)">Enregistrer</button></td></tr>}
+       @empty{<tr><td colspan="5" class="empty-table">Aucun match programmé.</td></tr>}
+      </tbody></table></div>
+     }@else{
+      <div class="result-list">@for(m of results;track m.id){<div class="result-row"><span class="muted">{{m.round}}</span><strong>{{m.teamA}}</strong><span class="score">{{m.scoreA}} – {{m.scoreB}}</span><strong>{{m.teamB}}</strong><span class="badge success">Joué</span></div>}@empty{<p class="empty-table">Aucun résultat publié.</p>}</div>
+     }
+    }
+    @case('ranking'){
+     <h2>Classement général</h2><p class="muted">3 points par victoire, 0 par défaite. Départage : différence de sets, puis nom d’équipe. Pour l’élimination directe, ce tableau est un suivi statistique, pas un arbre de compétition.</p>
+     <div class="table-wrap"><table><thead><tr><th>Rang</th><th>Équipe</th><th>Joués</th><th>Victoires</th><th>Défaites</th><th>Diff. sets</th><th>Points</th></tr></thead><tbody>@for(r of d.ranking;track r.teamId){<tr><td><span class="rank" [class.first]="r.rank===1">{{r.rank}}</span></td><td><strong>{{r.teamName}}</strong></td><td>{{r.played}}</td><td>{{r.wins}}</td><td>{{r.losses}}</td><td>{{r.setsDifference>0?'+':''}}{{r.setsDifference}}</td><td><strong class="green">{{r.points}}</strong></td></tr>}@empty{<tr><td colspan="7" class="empty-table">Aucune équipe inscrite.</td></tr>}</tbody></table></div>
+    }
+    @case('teams'){
+     <h2>Équipes inscrites</h2>
+     @if(manage){<div class="table-wrap"><table><thead><tr><th>Équipe</th><th>Partenaire déclaré</th><th>Niveau</th><th>Inscription</th></tr></thead><tbody>@for(p of participants;track p.id){<tr><td><strong>{{p.teamName}}</strong></td><td>{{p.partnerName}}</td><td>{{levels[p.level]}}</td><td>{{p.registeredAt|date:'dd/MM/yyyy'}}</td></tr>}@empty{<tr><td colspan="4" class="empty-table">Aucune équipe inscrite.</td></tr>}</tbody></table></div>}
+     @else{<div class="teams-grid">@for(team of d.teams;track team.id){<div class="inset team-item"><span class="stat-icon">♙</span><strong>{{team.teamName}}</strong></div>}@empty{<p class="muted">Aucune équipe inscrite.</p>}</div>}
+    }
+   }
+  </div>
+ </section>
+}

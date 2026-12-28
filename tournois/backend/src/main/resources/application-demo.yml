@@ -1,0 +1,9 @@
+server:
+  address: ${DEMO_BIND:127.0.0.1}
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/tournaments;MODE=MySQL
+    username: sa
+    password:
+app:
+  clubs: "1|Sporty|Tabarka;2|Padel Arena|Tunis;3|Côte Padel|Sousse"

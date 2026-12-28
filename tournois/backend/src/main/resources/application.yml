@@ -1,0 +1,16 @@
+server:
+  port: ${SERVER_PORT:8085}
+spring:
+  profiles:
+    default: demo
+  application:
+    name: tournament-service
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  jackson:
+    time-zone: Africa/Tunis
+app:
+  clubs: ${TOURNAMENT_CLUBS:}
+  jwt-audience: ${JWT_AUDIENCE:padelconnect-api}
